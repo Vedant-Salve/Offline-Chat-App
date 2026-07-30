@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="primary">#3F51B5</color>
+    <color name="primary_dark">#303F9F</color>
+    <color name="primary_light">#C5CAE9</color>
+
+    <color name="bubble_mine">#3F51B5</color>
+    <color name="bubble_peer">#ECECEC</color>
+
+    <color name="text_on_primary">#FFFFFF</color>
+    <color name="text_dark">#212121</color>
+    <color name="text_grey">#757575</color>
+    <color name="text_light_grey">#9E9E9E</color>
+
+    <color name="background">#F5F6FA</color>
+    <color name="surface">#FFFFFF</color>
+    <color name="divider">#E0E0E0</color>
+
+    <color name="status_connected">#4CAF50</color>
+    <color name="status_disconnected">#BDBDBD</color>
+</resources>

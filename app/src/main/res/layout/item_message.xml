@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools"
+    android:layout_width="match_parent"
+    android:layout_height="wrap_content"
+    android:orientation="vertical"
+    android:paddingTop="4dp"
+    android:paddingBottom="4dp">
+
+    <!-- Peer message: left aligned, grey -->
+    <LinearLayout
+        android:id="@+id/containerPeer"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="start"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvBubblePeer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="260dp"
+            android:background="@drawable/bg_bubble_peer"
+            android:textColor="@color/text_dark"
+            android:padding="10dp"
+            tools:text="Hello from peer" />
+
+        <TextView
+            android:id="@+id/tvTimePeer"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="6dp"
+            android:layout_marginTop="2dp"
+            android:textSize="10sp"
+            android:textColor="@color/text_light_grey"
+            tools:text="10:42 AM" />
+
+    </LinearLayout>
+
+    <!-- My message: right aligned, primary color -->
+    <LinearLayout
+        android:id="@+id/containerMine"
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_gravity="end"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <TextView
+            android:id="@+id/tvBubbleMine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:maxWidth="260dp"
+            android:background="@drawable/bg_bubble_mine"
+            android:textColor="@color/text_on_primary"
+            android:padding="10dp"
+            tools:text="Hello back" />
+
+        <TextView
+            android:id="@+id/tvTimeMine"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginEnd="6dp"
+            android:layout_marginTop="2dp"
+            android:layout_gravity="end"
+            android:textSize="10sp"
+            android:textColor="@color/text_light_grey"
+            tools:text="10:43 AM" />
+
+    </LinearLayout>
+
+</LinearLayout>
