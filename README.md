@@ -1,4 +1,4 @@
-# 📡 Offline Chat (MeshLink)
+# 📡 Offline Chat
 
 An Android peer-to-peer messaging app that lets nearby devices discover each other, connect in a **mesh network**, and exchange text messages **entirely offline** — no internet, no cellular data, no central server. Built on top of Google's Nearby Connections API using Bluetooth and Wi-Fi Direct.
 
