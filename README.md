@@ -22,9 +22,9 @@ An Android peer-to-peer messaging app that lets nearby devices discover each oth
 - **Persistent chat history** — conversations are saved locally (on-device JSON storage) and survive app restarts
 - **Message timestamps** — every message shows when it was sent
 
-## 🎥 Demo
-
-*(Add a screen recording or GIF here — e.g. two phones discovering, connecting, and chatting. Screenshots of Home screen + Chat screen also work well.)*
+## 🎥 ScreenShots
+<img width="381" height="868" alt="0" src="https://github.com/user-attachments/assets/8a24df87-f51f-4c08-9688-1398a2858346" />
+<img width="381" height="868" alt="0" src="https://github.com/user-attachments/assets/0fba3e51-1c40-4563-8b53-75e1282960ca" />
 
 ## 🏗️ Architecture
 
