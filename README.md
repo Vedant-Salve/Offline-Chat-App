@@ -1,111 +1,187 @@
 # 📡 Offline Chat
 
-An Android peer-to-peer messaging app that lets nearby devices discover each other, connect in a **mesh network**, and exchange text messages **entirely offline** — no internet, no cellular data, no central server. Built on top of Google's Nearby Connections API using Bluetooth and Wi-Fi Direct.
+Offline Chat is a simple Android messaging app that lets nearby phones discover and communicate with each other without using the internet or cellular data.
+
+The app uses **Google Nearby Connections** with Bluetooth and Wi-Fi Direct to connect devices. Multiple devices can stay connected at the same time, which makes it possible to build a small local mesh of phones.
+
+The main idea behind this project was pretty simple: **what if you could send messages to nearby devices even when there is no internet?**
 
 ![Platform](https://img.shields.io/badge/platform-Android-3DDC84?logo=android)
 ![Language](https://img.shields.io/badge/language-Kotlin-7F52FF?logo=kotlin)
 ![Min SDK](https://img.shields.io/badge/minSdk-24-blue)
 ![License](https://img.shields.io/badge/license-MIT-green)
 
----
+## Screenshots
 
-## ✨ Features
+<img width="381" height="868" alt="Offline Chat home screen" src="https://github.com/user-attachments/assets/8a24df87-f51f-4c08-9688-1398a2858346" />
 
-- **Fully offline messaging** — devices connect directly via Bluetooth/Wi-Fi Direct, no internet required
-- **Mesh network topology** — a single device can hold multiple simultaneous connections (`P2P_CLUSTER` strategy), allowing messages to propagate across a cluster of nearby phones
-- **Background operation** — a foreground service keeps advertising, discovery, and active connections alive even when the app isn't in the foreground
-- **Custom device naming** — rename how your device appears to peers
-- **Toggleable discovery** — start/stop advertising and scanning on demand
-- **Manual refresh** — re-scan for nearby devices without dropping existing connections
-- **Push notifications** — get notified of incoming messages when a chat isn't open on screen
-- **Broadcast messaging** — send one message to every connected peer at once
-- **Persistent chat history** — conversations are saved locally (on-device JSON storage) and survive app restarts
-- **Message timestamps** — every message shows when it was sent
+<img width="381" height="868" alt="Offline Chat conversation screen" src="https://github.com/user-attachments/assets/0fba3e51-1c40-4563-8b53-75e1282960ca" />
 
-## 🎥 ScreenShots
-<img width="381" height="868" alt="0" src="https://github.com/user-attachments/assets/8a24df87-f51f-4c08-9688-1398a2858346" />
-<img width="381" height="868" alt="0" src="https://github.com/user-attachments/assets/0fba3e51-1c40-4563-8b53-75e1282960ca" />
+## What it can do
 
-## 🏗️ Architecture
+* Send messages without an internet connection
+* Discover nearby Android devices using Nearby Connections
+* Keep multiple peer connections open at the same time
+* Use a `P2P_CLUSTER` network so several devices can be connected together
+* Continue advertising and discovering devices in the background
+* Rename your device so other users can identify it
+* Start or stop discovery whenever needed
+* Refresh the nearby-device list without disconnecting existing peers
+* Send a message to all currently connected devices
+* Receive notifications for messages when a chat isn't open
+* Save chat history locally so messages aren't lost when the app is restarted
+* Show timestamps for sent and received messages
 
-Deliberately kept lightweight for an MVP — no Room, no Hilt/Dagger, no complex MVVM layering. State is managed through simple Kotlin singleton objects.
+## How it works
 
-```
+The networking part of the app is built around Google's Nearby Connections API.
+
+When discovery is enabled, a device does two things at the same time:
+
+1. **Advertises itself** so other devices can find it.
+2. **Scans for other devices** that are advertising.
+
+When another device is found, the user can connect to it. Connection requests are automatically accepted, so there isn't a separate pairing screen.
+
+After a connection is established, both devices continue advertising and discovering. This allows more devices to join the local network instead of stopping discovery as soon as the first connection is made.
+
+Messages are sent using Nearby Connections' byte payloads and are stored locally for each peer.
+
+> **Note:** The current version creates the mesh connections, but it does not yet automatically relay a message through multiple devices. Multi-hop message forwarding is planned for a future version.
+
+## Project structure
+
+I intentionally kept the project fairly small and avoided adding libraries or architecture that weren't necessary for this version.
+
+```text
 com.meshlink
-├── ui/         → Activities & RecyclerView adapters (Splash, Home, Chat)
-├── nearby/     → NearbyController — wraps Google Nearby Connections API
-├── model/      → Data classes (Device, Message) + in-memory/persisted stores
-├── service/    → MeshLinkService — foreground service for background operation
-└── utils/      → PermissionsHelper, Prefs, TimeUtils
+├── ui/
+│   └── Activities and RecyclerView adapters
+│       ├── Splash
+│       ├── Home
+│       └── Chat
+│
+├── nearby/
+│   └── NearbyController
+│       └── Wrapper around Nearby Connections
+│
+├── model/
+│   └── Device and Message models
+│       └── Local/in-memory data stores
+│
+├── service/
+│   └── MeshLinkService
+│       └── Keeps discovery, advertising and
+│           connections running in the background
+│
+└── utils/
+    ├── PermissionsHelper
+    ├── Prefs
+    └── TimeUtils
 ```
 
-**Core flow:**
-1. `MeshLinkService` starts advertising (so other devices can find this one) and discovery (so this device can find others) simultaneously, using `Strategy.P2P_CLUSTER`.
-2. Incoming connection requests are **auto-accepted** — no manual pairing step.
-3. Advertising/discovery is **never stopped** after a connection succeeds, so the mesh keeps growing as more devices come into range.
-4. Messages are sent as byte payloads via `ConnectionsClient.sendPayload()` and persisted locally per-peer.
+For this MVP, I didn't use Room, Hilt/Dagger, Compose, or a large MVVM setup. Most of the state is handled through simple Kotlin objects and local storage.
 
-## 🛠️ Tech Stack
+## Tech stack
 
-| Layer | Choice |
-|---|---|
-| Language | Kotlin |
-| UI | XML layouts + ViewBinding + Material 3 (no Jetpack Compose) |
-| P2P Networking | [Google Nearby Connections API](https://developers.google.com/nearby/connections/overview) (`play-services-nearby:19.3.0`) |
-| Persistence | SharedPreferences + JSON (no Room) |
-| Concurrency | Kotlin Coroutines |
-| Min SDK / Target SDK | 24 / 34 |
+| Part           | Technology                    |
+| -------------- | ----------------------------- |
+| Language       | Kotlin                        |
+| UI             | XML + ViewBinding             |
+| Design         | Material 3                    |
+| Networking     | Google Nearby Connections     |
+| Nearby library | `play-services-nearby:19.3.0` |
+| Storage        | SharedPreferences + JSON      |
+| Concurrency    | Kotlin Coroutines             |
+| Minimum SDK    | 24                            |
+| Target SDK     | 34                            |
 
-## 📋 Permissions
+## Permissions
 
-Nearby Connections requires different permissions depending on Android version:
+The permissions needed by Nearby Connections depend on the Android version.
 
-| Android Version | Permissions |
-|---|---|
-| 11 and below | `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION` |
-| 12 | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`, `ACCESS_FINE_LOCATION` |
-| 13+ | `NEARBY_WIFI_DEVICES`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`, `POST_NOTIFICATIONS` |
-| 14 (foreground service) | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE` |
+| Android version      | Main permissions                                                                                          |
+| -------------------- | --------------------------------------------------------------------------------------------------------- |
+| Android 11 and below | `BLUETOOTH`, `BLUETOOTH_ADMIN`, `ACCESS_FINE_LOCATION`                                                    |
+| Android 12           | `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`, `ACCESS_FINE_LOCATION`                      |
+| Android 13+          | `NEARBY_WIFI_DEVICES`, `BLUETOOTH_ADVERTISE`, `BLUETOOTH_CONNECT`, `BLUETOOTH_SCAN`, `POST_NOTIFICATIONS` |
+| Android 14+          | `FOREGROUND_SERVICE`, `FOREGROUND_SERVICE_CONNECTED_DEVICE`                                               |
 
-All handled dynamically at runtime in `PermissionsHelper.kt`.
+The app handles these permissions at runtime through `PermissionsHelper.kt`.
 
-## 🚀 Getting Started
+## Running the project
 
-### Prerequisites
-- Android Studio (Koala or newer recommended)
-- **2–3 physical Android devices** — Nearby Connections relies on real Bluetooth/Wi-Fi radios, so emulators cannot discover each other
+You'll need:
 
-### Setup
+* Android Studio (Koala or newer)
+* Kotlin/Android SDK
+* At least **2 physical Android phones**
+
+Physical devices are recommended because Nearby Connections depends on the Bluetooth and Wi-Fi hardware. Testing device-to-device discovery on emulators isn't reliable.
+
+Clone the repository:
+
 ```bash
 git clone https://github.com/<your-username>/offline-chat.git
 cd offline-chat
 ```
-Open the project in Android Studio, let Gradle sync, then build and install on multiple physical devices:
+
+Then open the project in Android Studio and let Gradle finish syncing.
+
+You can also install the debug build with:
+
 ```bash
 ./gradlew installDebug
 ```
 
-### Usage
-1. Launch the app on two or more devices
-2. Tap **Start Discovery** on each (grant the requested permissions)
-3. Devices will appear in each other's Nearby Devices list within a few seconds
-4. Tap an unconnected device to send a connection request (auto-accepted on the other end)
-5. Tap a connected device to open the chat and start messaging
-6. Use **Broadcast to All** to message every connected peer at once
+Install the app on two or more physical devices.
 
-## 🗺️ Roadmap / Ideas for Future Work
+### Trying it out
 
-- [ ] Multi-hop message relaying (forward messages through intermediate peers to reach devices out of direct range)
-- [ ] Group chat rooms instead of only 1:1 chat views
-- [ ] Media/file sharing (images, small files) via `Payload.fromFile()`
-- [ ] Message delivery/read receipts
-- [ ] End-to-end encryption for message payloads
+1. Open the app on each device.
+2. Grant the required permissions.
+3. Start discovery on each device.
+4. Wait for nearby devices to appear.
+5. Tap a device to connect.
+6. Once connected, open the device and start chatting.
+7. If multiple devices are connected, you can use **Broadcast to All** to send the same message to every connected peer.
 
-## 📄 License
+## Current limitations
 
-This project is licensed under the MIT License — see [LICENSE](LICENSE) for details.
+This is still an MVP, so there are a few things that aren't implemented yet.
 
-## 👤 Author
+* Messages are currently limited to directly connected peers.
+* There is no automatic multi-hop routing yet.
+* There is no end-to-end encryption.
+* Only text messages are supported.
+* There are no delivery/read receipts.
+* Group chats are not implemented yet.
+
+## Things I'd like to add
+
+Some ideas for future versions:
+
+* [ ] Multi-hop message forwarding
+* [ ] Proper mesh routing between devices
+* [ ] Group chat rooms
+* [ ] Image and file sharing
+* [ ] Message delivery/read receipts
+* [ ] End-to-end encryption
+* [ ] Better handling of devices joining and leaving the network
+
+## Why I built this
+
+I wanted to experiment with Android's peer-to-peer networking capabilities and see how far you can get with messaging when you completely remove the server and internet from the equation.
+
+It was also a good way to learn more about Bluetooth/Wi-Fi based communication, background services, Android permissions, and handling connections between multiple devices.
+
+## License
+
+This project is licensed under the MIT License. See [LICENSE](LICENSE) for more information.
+
+## Author
 
 **Vedant Salve**
-B.Tech, Data Science & Engineering — Dr. B.R. Ambedkar National Institute of Technology, Jalandhar
+
+B.Tech, Data Science & Engineering
+Dr. B.R. Ambedkar National Institute of Technology, Jalandhar
